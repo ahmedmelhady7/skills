@@ -12,6 +12,7 @@ Personal skills for Claude Code and Codex. Each skill lives in its own folder an
 | [`/hadi-skills:pre-pr-walkthrough`](skills/pre-pr-walkthrough/SKILL.md) | Explain a change before opening a PR, with a concrete before-and-after example and the evidence behind it. |
 | [`/hadi-skills:address-pr-comments`](skills/address-pr-comments/SKILL.md) | Check each reviewer request against the current code, fix valid issues and account for every thread. |
 | [`/hadi-skills:review-pull-request`](skills/review-pull-request/SKILL.md) | Review a diff or PR stack for concrete regressions, downstream impact, test gaps and merge blockers. |
+| [`/hadi-skills:write-engineering-ticket`](skills/write-engineering-ticket/SKILL.md) | Turn an observation into a ticket with scope, evidence and testable acceptance criteria. |
 
 ## Engineering workflows
 
@@ -22,6 +23,7 @@ These workflows can work from local files or pasted evidence. Connected tools le
 - `/hadi-skills:pre-pr-walkthrough Walk me through the checkout retry fix against main. Stop before opening a PR.`
 - `/hadi-skills:address-pr-comments Triage the comments on PR #42 and draft replies. Leave the code and threads untouched.`
 - `/hadi-skills:review-pull-request Review PRs #41 and #42 as a stack. Check whether older clients still work. Report only.`
+- `/hadi-skills:write-engineering-ticket Draft a bug ticket from these retry logs. Keep the cause tentative and include a regression test.`
 
 ## Install
 
