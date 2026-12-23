@@ -38,3 +38,7 @@ claude --plugin-dir /path/to/skills
 ## Adding a skill
 
 Create `skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter. No manifest change is needed.
+
+## License
+
+[MIT](LICENSE)
