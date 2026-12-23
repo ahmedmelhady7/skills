@@ -7,7 +7,10 @@
     {
       "name": "hadi-skills",
       "source": "./",
-      "description": "Hadi's personal agent skills for understanding codebases and everyday tasks."
+      "description": "Hadi's personal skills for understanding code, shipping changes and everyday tasks."
     }
-  ]
+  ],
+  "metadata": {
+    "description": "Hadi's personal skills for understanding code, shipping changes and everyday tasks."
+  }
 }
