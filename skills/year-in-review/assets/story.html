@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year in review</title>
+<style>
+@font-face {
+  font-family: Anybody; font-weight: 100 900; font-stretch: 50% 150%;
+  src: url(data:font/woff2;base64,__FONT__) format("woff2");
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); font-family: Anybody, "Noto Sans Arabic", system-ui, sans-serif; transition: background .3s; }
+
+/* Each theme is a ground, a text ink and three art colours. */
+.tomato    { --bg: #ff4a1c; --ink: #1b0b3b; --a: #ffd3ec; --b: #ffe14a; --c: #1b0b3b; }
+.indigo    { --bg: #1c1466; --ink: #f6f0ff; --a: #ff8ad0; --b: #c8ff4d; --c: #6a5cff; }
+.lime      { --bg: #c9f24b; --ink: #12210a; --a: #1e6b3c; --b: #ff4a1c; --c: #12210a; }
+.pink      { --bg: #ffc2e2; --ink: #2a0a2e; --a: #ff4a1c; --b: #ffe14a; --c: #ffffff; }
+.navy      { --bg: #0b1f3a; --ink: #e8f1ff; --a: #ffe14a; --b: #ff6a3d; --c: #4f7dff; }
+.yellow    { --bg: #ffe14a; --ink: #1b0b3b; --a: #ff4a1c; --b: #2f2bff; --c: #1b0b3b; }
+.green     { --bg: #0e6b4f; --ink: #f1ffe8; --a: #ffc2e2; --b: #c9f24b; --c: #f1ffe8; }
+.blue      { --bg: #2f2bff; --ink: #ffffff; --a: #ffb27a; --b: #c8ff4d; --c: #ffffff; }
+.aubergine { --bg: #2a0a2e; --ink: #ffe9f6; --a: #ff4a1c; --b: #ffc2e2; --c: #ffe14a; }
+
+#fit { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: 0 0; }
+.card { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); display: none; }
+.card.on { display: block; }
+.card > svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+.text { position: absolute; left: 72px; right: 72px; }
+.top .text { top: 150px; }
+.bottom .text { bottom: 190px; }
+.value { font-weight: 900; font-stretch: 150%; line-height: .8; letter-spacing: 0; white-space: nowrap; width: max-content; margin-bottom: 44px; }
+.headline { font-weight: 800; font-stretch: 90%; font-size: 76px; line-height: 1.02; letter-spacing: -.015em; text-wrap: balance; }
+.note { font-weight: 500; font-stretch: 95%; font-size: 37px; line-height: 1.32; margin-top: 30px; max-width: 860px; text-wrap: pretty; }
+.source { position: absolute; left: 72px; right: 72px; bottom: 84px; font-weight: 500; font-size: 26px; }
+.on-top .source { top: 84px; bottom: auto; }
+svg text { font-family: Anybody, "Noto Sans Arabic", system-ui, sans-serif; fill: var(--ink); font-weight: 700; }
+
+.stats { position: absolute; left: 72px; right: 72px; bottom: 170px; }
+.stats div { display: grid; grid-template-columns: minmax(370px, max-content) 1fr; column-gap: 32px; align-items: center; border-top: 4px solid var(--ink); padding: 19px 0 17px; }
+.stats b { font-weight: 900; font-stretch: 130%; font-size: 84px; line-height: 1; letter-spacing: -.03em; }
+.stats span { font-weight: 650; font-stretch: 90%; font-size: 39px; line-height: 1.1; }
+
+#bars { position: absolute; z-index: 2; top: 48px; left: 72px; right: 72px; display: flex; gap: 10px; }
+#bars i { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 28%, transparent); overflow: hidden; }
+#bars i::after { content: ""; display: block; height: 100%; width: 0; background: var(--ink); }
+#bars i.done::after { width: 100%; }
+#bars i.now::after { animation: fill var(--hold) linear forwards; }
+.paused #bars i.now::after { animation-play-state: paused; }
+#nav button { position: absolute; z-index: 3; top: 0; bottom: 0; width: 35%; border: 0; background: none; cursor: pointer; }
+#nav button:focus-visible { outline: 6px solid var(--ink); outline-offset: -16px; }
+#prev { left: 0; } #next { right: 0; width: 65% !important; }
+@keyframes fill { to { width: 100%; } }
+
+.m { animation: pop .5s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(var(--i) * 1ms); transform-box: fill-box; transform-origin: var(--o, center); }
+@keyframes pop { from { transform: scale(0); } }
+.still .m { animation: none; }
+.still #bars, .still #nav { display: none; }
+@media (prefers-reduced-motion: reduce) { .m { animation: none; } #bars i.now::after { animation: none; width: 100%; } }
+
+.sheet, .sheet body { height: auto; overflow: visible; }
+.sheet body { background: #17151c; }
+.sheet #fit { position: static; transform: none; width: auto; height: auto; display: grid; grid-template-columns: repeat(5, 1080px); gap: 60px; padding: 60px; zoom: .3; }
+.sheet .card { display: block; position: relative; inset: auto; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="fit"><div id="bars"></div><div id="nav"><button id="prev" aria-label="Previous card"></button><button id="next" aria-label="Next card"></button></div></div>
+<script id="recap" type="application/json">__RECAP__</script>
+<script>
+const recap = JSON.parse(document.getElementById('recap').textContent);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const at = (cx, cy, r, turn) => [cx + r * Math.sin(turn * 2 * Math.PI), cy - r * Math.cos(turn * 2 * Math.PI)].map(n => +n.toFixed(1));
+const mark = (tag, attrs, i, body = '') => `<${tag} class="m" style="--i:${Math.round(i)};${attrs.o ? `--o:${attrs.o}` : ''}" ${Object.entries(attrs).filter(([k]) => k !== 'o').map(([k, v]) => `${k}="${v}"`).join(' ')}>${body}</${tag}>`;
+const label = (x, y, text, size = 30, anchor = 'middle', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" ${extra}>${esc(text)}</text>`;
+// repeatable randomness, so a card looks the same every time it is drawn
+const random = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Every scene draws one mark per real thing, or sizes marks by a real count.
+const scenes = {
+  // data.days: {"2026-01-04": 3, ...}. One ray per day of the year, longer = busier.
+  sunburst: { theme: 'tomato', side: 'top', draw(d, big = [540, 1190, 170, 350]) {
+    const [cx, cy, r0, reach] = big, start = Date.UTC(recap.year, 0, 1);
+    const total = (Date.UTC(recap.year + 1, 0, 1) - start) / 864e5, max = Math.max(...Object.values(d.days));
+    let out = '';
+    for (let i = 0; i < total; i++) {
+      const n = d.days[new Date(start + i * 864e5).toISOString().slice(0, 10)] || 0, turn = (i + .5) / total;
+      const [x1, y1] = at(cx, cy, r0, turn), [x2, y2] = at(cx, cy, r0 + (n ? 26 + (reach - 26) * Math.sqrt(n / max) : 5), turn);
+      out += `<line class="m" style="--i:${i * 3}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${n > max * .3 ? 'b' : n ? 'a' : 'c'})" stroke-width="${n ? 5.5 : 3}" stroke-linecap="round"/>`;
+    }
+    if (d.labels !== false) MONTHS.forEach((m, i) => { const [x, y] = at(cx, cy, r0 - 40, (i + .5) / 12); out += label(x, y + 10, m[0], 30); });
+    return out;
+  }},
+  // data.inner / data.outer: {label, n}. One dot each, packed like a sunflower head.
+  dots: { theme: 'indigo', side: 'top', draw(d) {
+    const n = d.inner.n + d.outer.n, R = 425, cx = 540, cy = 1215;
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const [x, y] = at(cx, cy, R * Math.sqrt((i + .5) / n), i * .381966);
+      out += mark('circle', { cx: x, cy: y, r: (R / Math.sqrt(n) * .66).toFixed(1), fill: `var(--${i < d.inner.n ? 'b' : 'a'})` }, i * 1.4);
+    }
+    return out + [['b', d.inner], ['a', d.outer]].map(([c, k], i) =>
+      `<circle cx="${92 + i * 440}" cy="1716" r="17" fill="var(--${c})"/>` + label(124 + i * 440, 1728, `${k.n} ${k.label}`, 35, 'start')).join('');
+  }},
+  // data.values: 12 numbers. data.highlight: months (1-12) to pick out.
+  towers: { theme: 'lime', side: 'top', draw(d) {
+    const max = Math.max(...d.values), w = 936 / 12, base = 1720;
+    return d.values.map((v, i) => {
+      const h = Math.max(v / max * 960, 4), x = 72 + i * w, on = (d.highlight || []).includes(i + 1);
+      return mark('path', { d: `M${x} ${base}v${-h + Math.min(h, 14)}q0 -14 14 -14h${w - 34}q14 0 14 14v${h - Math.min(h, 14)}z`, fill: `var(--${on ? 'b' : 'a'})`, o: 'bottom' }, i * 70)
+        + label(x + w / 2 - 3, base - h - 18, v, 32) + label(x + w / 2 - 3, base + 42, MONTHS[i], 29);
+    }).join('');
+  }},
+  // data.items: [{name, n}], up to 6, already sorted. Bar length is to scale.
+  slabs: { theme: 'pink', side: 'top', draw(d) {
+    const items = d.items.slice(0, 6), max = items[0].n, h = Math.min(190, 1080 / items.length);
+    const colors = ['#ff4a1c', '#2f2bff', '#ffe14a', '#0e6b4f', '#2a0a2e', '#ff8ad0'], text = ['#1b0b3b', '#fff', '#1b0b3b', '#fff', '#fff', '#1b0b3b'];
+    return items.map((it, i) => {
+      const w = Math.max(it.n / max * 1080, 10), y = 1760 - (items.length - i) * h, room = [1080 - w - 76, w - 102], inside = room[1] > it.name.length * 26 || room[1] > room[0];
+      const x = inside ? 72 : w + 28, fill = inside ? `style="fill:${text[i]}"` : '';
+      const size = Math.min(43, room[+inside] / (it.name.length * .62));  // long names shrink to stay on the card
+      return mark('rect', { x: 0, y, width: w.toFixed(1), height: h - 6, fill: colors[i], o: 'left' }, i * 130)
+        + label(x, y + h / 2 - 8, it.name, size.toFixed(1), 'start', fill) + label(x, y + h / 2 + 42, `${it.n} ${d.unit || ''}`, 33, 'start', fill);
+    }).join('');
+  }},
+  // data.hours: 24 numbers. data.hand: "04:56", an optional moment to point at.
+  clock: { theme: 'navy', side: 'top', draw(d) {
+    const cx = 540, cy = 1240, r0 = 115, R = 350, max = Math.max(...d.hours);
+    let out = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--c)" stroke-width="3"/>`;
+    d.hours.forEach((v, i) => {
+      const r = r0 + (R - r0) * Math.sqrt(v / max), g = .004;
+      const p = [at(cx, cy, r0, i / 24 + g), at(cx, cy, r, i / 24 + g), at(cx, cy, r, (i + 1) / 24 - g), at(cx, cy, r0, (i + 1) / 24 - g)];
+      out += mark('path', { d: `M${p[0]}L${p[1]}A${r} ${r} 0 0 1 ${p[2]}L${p[3]}A${r0} ${r0} 0 0 0 ${p[0]}z`, fill: `var(--${i >= 22 || i < 6 ? 'a' : 'c'})` }, i * 35);
+    });
+    [0, 6, 12, 18].forEach(h => { const [x, y] = at(cx, cy, R + 48, h / 24); out += label(x, y + 12, String(h).padStart(2, '0'), 35); });
+    if (d.hand) {
+      const [h, m] = d.hand.split(':').map(Number), turn = (h + m / 60) / 24, [x, y] = at(cx, cy, R + 30, turn), [tx, ty] = at(cx, cy, R + 50, turn);
+      out += `<path d="M${at(cx, cy, r0, turn)}L${x} ${y}" stroke="var(--b)" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="16" fill="var(--b)"/>` + label(tx + (turn < .5 ? 8 : -8), ty + 14, d.hand, 39, turn < .5 ? 'start' : 'end');
+    }
+    return out;
+  }},
+  // data.n: up to about 150. One ring each, spreading from the corner.
+  rings: { theme: 'yellow', side: 'top on-top', draw(d) {
+    const step = 1130 / d.n;
+    return Array.from({ length: d.n }, (_, i) => mark('circle', { cx: 1080, cy: 1920, r: (60 + step * (i + .5)).toFixed(1), fill: 'none', stroke: `var(--${(i + 1) % 10 ? 'a' : 'b'})`, 'stroke-width': (step * .62).toFixed(1) }, i * 14)).join('');
+  }},
+  // data.n: up to about 400. Tally marks in fives.
+  tally: { theme: 'green', side: 'top', draw(d) {
+    const groups = Math.ceil(d.n / 5), cols = groups > 48 ? 9 : 6, rows = Math.ceil(groups / cols), w = 936 / cols, h = Math.min(190, 1060 / rows), jit = random(d.n + 7);
+    let out = '';
+    for (let i = 0; i < d.n; i++) {
+      const g = Math.floor(i / 5), k = i % 5, x = 72 + (g % cols) * w, y = 1770 - (rows - Math.floor(g / cols)) * h, u = (w - 34) / 4, j = () => (jit() - .5) * 9;
+      const line = k < 4 ? [x + u * (k + .5) + j(), y + j(), x + u * (k + .5) + j(), y + h - 40 + j()] : [x - 8, y + h * .56 + j(), x + w - 26, y + h * .16 + j()];
+      out += mark('line', { x1: line[0].toFixed(1), y1: line[1].toFixed(1), x2: line[2].toFixed(1), y2: line[3].toFixed(1), stroke: `var(--${k < 4 ? 'c' : 'a'})`, 'stroke-width': k < 4 ? 10 : 12, 'stroke-linecap': 'round' }, i * 7);
+    }
+    return out;
+  }},
+  // data.groups: [{label, n}], in time order. One spark each; the colour changes with the group.
+  sparks: { theme: 'blue', side: 'top', draw(d) {
+    const all = d.groups.filter(g => g.n).flatMap((g, gi) => Array(g.n).fill({ gi }));
+    const cols = Math.ceil(Math.sqrt(all.length * .9)), rows = Math.ceil(all.length / cols), w = 936 / cols, h = Math.min(w * 1.08, 930 / rows), r = Math.min(w, h) * .4;
+    return all.map((s, i) => {
+      const x = 72 + (i % cols + .5) * w, y = 1660 - (rows - Math.floor(i / cols) - .5) * h;
+      const rays = Array.from({ length: 4 }, (_, k) => { const [a, b] = at(x, y, r, k / 8), [e, f] = at(x, y, -r, k / 8); return `M${a} ${b}L${e} ${f}`; }).join('');
+      return mark('path', { d: rays, stroke: `var(--${'bac'[s.gi % 3]})`, 'stroke-width': (r * .3).toFixed(1), 'stroke-linecap': 'round' }, i * 8);
+    }).join('') + d.groups.filter(g => g.n).map((g, gi) => {
+      const x = 72 + gi % 6 * 156, y = 1712 + Math.floor(gi / 6) * 42;  // up to 12 groups, six to a row
+      return `<circle cx="${x + 11}" cy="${y}" r="11" fill="var(--${'bac'[gi % 3]})"/>` + label(x + 31, y + 10, `${g.label} ${g.n}`, 27, 'start');
+    }).join('');
+  }},
+  // data.values: up to 12 numbers, outermost first. Arch thickness is to scale.
+  arches: { theme: 'aubergine', side: 'bottom', draw(d) {
+    const total = d.values.reduce((a, b) => a + b, 0), cx = 540, base = 1130, gap = 7, room = 470 - 80 - gap * d.values.length;
+    const colors = ['#ff4a1c', '#ffc2e2', '#ffe14a', '#6a5cff'];
+    let r = 470, out = '';
+    d.values.forEach((v, i) => {
+      const t = Math.max(v / total * room, 2), m = r - t / 2;
+      out += mark('path', { d: `M${cx - m} ${base}V${base - 390}A${m} ${m} 0 0 1 ${cx + m} ${base - 390}V${base}`, fill: 'none', stroke: colors[i % 4], 'stroke-width': t.toFixed(1), o: 'bottom' }, i * 90);
+      r -= t + gap;
+    });
+    return out;
+  }},
+  // data.stats: [{value, label}], 5 or 6. data.days: same as sunburst.
+  summary: { theme: 'tomato', side: 'top', draw(d) { return scenes.sunburst.draw({ days: d.days, labels: false }, [600, 690, 140, 280]); } },
+};
+
+const fit = document.getElementById('fit'), bars = document.getElementById('bars'), root = document.documentElement;
+recap.cards.forEach((c, i) => {
+  const scene = scenes[c.scene];
+  if (!scene) throw new Error(`Card ${i + 1}: no scene called "${c.scene}". Use one of ${Object.keys(scenes).join(', ')}.`);
+  const el = document.createElement('section');
+  el.className = `card ${c.theme || scene.theme} ${scene.side}`;
+  el.dataset.theme = c.theme || scene.theme;
+  el.dataset.scene = c.scene;
+  el.setAttribute('aria-label', [c.value, c.headline, c.note].filter(Boolean).join('. '));
+  el.innerHTML = `<svg viewBox="0 0 1080 1920" aria-hidden="true">${scene.draw(c.data)}</svg>
+    <div class="text">${c.value ? `<div class="value" style="font-size:${c.size || 300}px">${esc(c.value)}</div>` : ''}
+    <h2 class="headline">${esc(c.headline)}</h2>${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}</div>
+    ${c.scene === 'summary' ? `<div class="stats">${c.data.stats.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>` : ''}
+    <div class="source">${esc(c.source || '')}</div>`;
+  fit.append(el);
+  bars.append(document.createElement('i'));
+});
+const cards = [...document.querySelectorAll('.card')], query = new URLSearchParams(location.search);
+document.title = `${recap.name}'s ${recap.year}`;
+
+// Shrink the big value until it fits the width, then until the text clears the art below it.
+const ART_TOP = { sunburst: 700, dots: 770, towers: 690, slabs: 660, clock: 800, rings: 800, tally: 670, sparks: 690 };
+function fitText(list) {
+  list.forEach(el => {
+    const text = el.querySelector('.text'), limit = ART_TOP[el.dataset.scene];
+    const big = el.querySelector('.value') || el.querySelector('.headline'), size = () => parseFloat(getComputedStyle(big).fontSize);
+    if (big.className === 'value' && big.offsetWidth > 936) big.style.fontSize = Math.floor(size() * 936 / big.offsetWidth) + 'px';
+    while (limit && text.offsetTop + text.offsetHeight > limit && size() > 50) big.style.fontSize = size() - 6 + 'px';
+  });
+}
+
+let now = 0, timer;
+const HOLD = 7000;
+function show(i) {
+  now = Math.max(0, Math.min(cards.length - 1, i));
+  cards.forEach((c, k) => c.classList.toggle('on', k === now));
+  document.body.className = cards[now].dataset.theme;
+  bars.style.setProperty('--hold', HOLD + 'ms');
+  [...bars.children].forEach((b, k) => { b.className = ''; void b.offsetWidth; b.className = k < now ? 'done' : k === now ? 'now' : ''; });
+  fitText([cards[now]]);
+  clearTimeout(timer);
+  root.classList.remove('paused');
+  if (!root.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches && now < cards.length - 1)
+    timer = setTimeout(() => show(now + 1), HOLD);
+}
+function scale() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  fit.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+
+if (query.has('sheet')) {
+  root.classList.add('sheet', 'still');
+  document.fonts.ready.then(() => fitText(cards));
+} else {
+  if (query.has('card')) root.classList.add('still');
+  addEventListener('resize', scale); scale();
+  // keep focus off the buttons on click, so the outline only shows for keyboard users
+  document.getElementById('nav').addEventListener('mousedown', e => e.preventDefault());
+  document.getElementById('prev').onclick = () => show(now - 1);
+  document.getElementById('next').onclick = () => show(now + 1);
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') show(now + 1);
+    if (e.key === 'ArrowLeft') show(now - 1);
+    if (e.key === ' ') { e.preventDefault(); if (root.classList.contains('paused')) show(now); else { clearTimeout(timer); root.classList.add('paused'); } }
+  });
+  document.fonts.load('900 100px Anybody').then(() => show(Number(query.get('card') || 1) - 1));
+}
+</script>
+</body>
+</html>

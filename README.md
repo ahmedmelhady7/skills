@@ -17,6 +17,7 @@ Personal skills for Claude Code and Codex. Each skill lives in its own folder an
 | [`/hadi-skills:harness-engineering-advisor`](skills/harness-engineering-advisor/SKILL.md) | Find gaps between local checks and CI, then propose a reliable verification loop for coding agents. |
 | [`/hadi-skills:design-test-strategy`](skills/design-test-strategy/SKILL.md) | Map each failure mode to a test, its real dependencies and an assertion that would catch the regression. |
 | [`/hadi-skills:concise`](skills/concise/SKILL.md) | Keep one reply or the current conversation brief while preserving evidence, risks and pending decisions. |
+| [`/hadi-skills:year-in-review`](skills/year-in-review/SKILL.md) | Turn your connected accounts into a Wrapped-style story with image cards drawn from your own numbers. You choose which sources to leave out. Needs a Chrome-based browser. |
 
 ## Engineering workflows
 
