@@ -14,6 +14,7 @@ Personal skills for Claude Code and Codex. Each skill lives in its own folder an
 | [`/hadi-skills:review-pull-request`](skills/review-pull-request/SKILL.md) | Review a diff or PR stack for concrete regressions, downstream impact, test gaps and merge blockers. |
 | [`/hadi-skills:write-engineering-ticket`](skills/write-engineering-ticket/SKILL.md) | Turn an observation into a ticket with scope, evidence and testable acceptance criteria. |
 | [`/hadi-skills:investigate-production-error`](skills/investigate-production-error/SKILL.md) | Build an incident timeline, match it to deployed code and identify a fix or the next decisive check. |
+| [`/hadi-skills:harness-engineering-advisor`](skills/harness-engineering-advisor/SKILL.md) | Find gaps between local checks and CI, then propose a reliable verification loop for coding agents. |
 
 ## Engineering workflows
 
@@ -26,6 +27,7 @@ These workflows can work from local files or pasted evidence. Connected tools le
 - `/hadi-skills:review-pull-request Review PRs #41 and #42 as a stack. Check whether older clients still work. Report only.`
 - `/hadi-skills:write-engineering-ticket Draft a bug ticket from these retry logs. Keep the cause tentative and include a regression test.`
 - `/hadi-skills:investigate-production-error Investigate this alert using the pasted logs and deployment notes. What do we know and what should we check next?`
+- `/hadi-skills:harness-engineering-advisor Audit our local and CI checks. Show where a failed test could pass unnoticed and prioritize fixes.`
 
 ## Install
 
