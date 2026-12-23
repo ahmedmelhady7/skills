@@ -1,0 +1,10 @@
+{
+  "name": "hadi-skills",
+  "description": "Hadi's personal agent skills for understanding codebases and everyday tasks.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ahmed Elhady"
+  },
+  "homepage": "https://github.com/ahmedmelhady7/skills",
+  "repository": "https://github.com/ahmedmelhady7/skills.git"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "skills",
+  "owner": {
+    "name": "Ahmed Elhady"
+  },
+  "plugins": [
+    {
+      "name": "hadi-skills",
+      "source": "./",
+      "description": "Hadi's personal agent skills for understanding codebases and everyday tasks."
+    }
+  ]
+}

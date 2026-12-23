@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repo Explainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: header + three tabbed views (map, journeys, explain). Renderer is data-driven from #explainer-data. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#152030; --muted:#566476; --line:#d8dee6; --accent:#1d5bc9; --accent-soft:#e3ecfb;
+  --ok:#23804a; --ok-soft:#e1f3e8; --warn:#9a5c00; --warn-soft:#fbefd9; --stop:#bf3427; --stop-soft:#fbe5e2;
+  --story:#0b746f; --story-soft:#dcf1ef;
+  /* blueprint panel: fixed look in both themes */
+  --bp-bg:#0d2742; --bp-grid:rgba(160,200,240,.08); --bp-ink:#e6f0fa; --bp-dim:#8fb0cc; --bp-card:rgba(18,50,82,.75);
+  --line-1:#4cc3ff; --line-2:#ffb547; --line-3:#6fdc9b; --line-4:#ff8fb1; --line-5:#b9a3ff;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e131a; --surface:#161d26; --fg:#e4eaf1; --muted:#9aa7b6; --line:#2a3542; --accent:#7aa8ff; --accent-soft:#1c2a42;
+  --ok:#62cf8c; --ok-soft:#173326; --warn:#f0b04a; --warn-soft:#3a2a10; --stop:#ff7d70; --stop-soft:#3d1b18;
+  --story:#43c9c0; --story-soft:#123231; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131a; --surface:#161d26; --fg:#e4eaf1; --muted:#9aa7b6; --line:#2a3542; --accent:#7aa8ff; --accent-soft:#1c2a42;
+  --ok:#62cf8c; --ok-soft:#173326; --warn:#f0b04a; --warn-soft:#3a2a10; --stop:#ff7d70; --stop-soft:#3d1b18;
+  --story:#43c9c0; --story-soft:#123231; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(26px,3.4vw,36px)}
+h2{font-size:22px}
+h3{font-size:16px}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+.eyebrow{font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header{display:grid;gap:10px}
+header .lede{color:var(--muted);max-width:68ch}
+.verified{font:500 12px/1 var(--mono);color:var(--ok);background:var(--ok-soft);padding:6px 9px;border-radius:6px;justify-self:start}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.takeaway{font:500 17px/1.45 var(--display);max-width:70ch}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px}
+.tab{border:0;background:transparent;border-radius:10px;padding:11px 13px;text-align:left;display:grid;gap:2px}
+.tab b{font:600 16px/1.2 var(--display)}
+.tab span{font-size:12.5px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent-soft)}
+.tab[aria-selected="true"] b{color:var(--accent)}
+@media (max-width:760px){.tabs{grid-template-columns:1fr 1fr}}
+.panel{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:16px}
+.pill{font:600 11px/1 var(--mono);padding:5px 8px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.opt{background:var(--warn-soft);color:var(--warn)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.src{display:flex;flex-wrap:wrap;gap:6px}
+.src code{overflow-wrap:anywhere;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:11.5px;color:var(--muted)}
+
+/* ---------- map ---------- */
+.bp{background-color:var(--bp-bg);background-image:linear-gradient(var(--bp-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bp-grid) 1px,transparent 1px);background-size:24px 24px;color:var(--bp-ink);border-radius:16px;padding:18px;display:grid;gap:14px}
+.bp-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend button{border:1px solid var(--bp-dim);background:transparent;color:var(--bp-ink);border-radius:999px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.legend button[aria-pressed="true"]{background:var(--bp-ink);color:var(--bp-bg);border-color:var(--bp-ink)}
+.legend i{width:18px;height:5px;border-radius:3px;display:inline-block}
+.bp-hint{font:12px var(--mono);color:var(--bp-dim)}
+.bp,.map-scroll{min-width:0}
+.map-scroll{overflow-x:auto}
+.map-scroll svg{display:block;width:100%;height:auto}
+.st{cursor:pointer}
+.st text{font:500 13px var(--display);fill:var(--bp-ink)}
+.st:focus{outline:none}
+.st:focus-visible .ring,.st.sel .ring{opacity:1}
+.ring{fill:none;stroke:var(--bp-ink);stroke-width:2;stroke-dasharray:4 4;opacity:0}
+.mline,.st{transition:opacity .25s}
+.dim{opacity:.15}
+.tag{font:600 10.5px var(--mono);letter-spacing:.14em;fill:var(--bp-dim)}
+.bp-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--bp-card);border:1px solid rgba(143,176,204,.35);border-radius:12px;padding:16px}
+.bp-detail h3{font-size:21px;color:var(--bp-ink)}
+.bp-detail p{color:var(--bp-ink);opacity:.85;max-width:72ch}
+.bp-detail .src code{background:transparent;border-color:rgba(143,176,204,.4);color:var(--bp-dim)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 11px/1 var(--mono);padding:5px 8px;border-radius:5px;color:var(--bp-bg)}
+.chip.optc{background:transparent;color:var(--line-2);border:1px dashed var(--line-2)}
+.acts{display:grid;gap:8px;justify-items:stretch}
+.bpbtn{border:1px solid var(--bp-ink);background:transparent;color:var(--bp-ink);border-radius:8px;padding:9px 14px;white-space:nowrap;text-align:left}
+.bpbtn:hover{background:var(--bp-ink);color:var(--bp-bg)}
+@media (max-width:700px){.bp-detail{grid-template-columns:minmax(0,1fr)}.bpbtn{white-space:normal}}
+
+/* ---------- journeys ---------- */
+.jpick,.scen{display:flex;flex-wrap:wrap;gap:6px}
+.jpick button,.scen button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+.jpick button[aria-pressed="true"]{border-color:var(--fg);font-weight:600}
+.scen button[aria-pressed="true"]{border-color:var(--story);background:var(--story-soft);color:var(--story);font-weight:600}
+.scen .pill{padding:3px 6px;font-size:10px}
+.story{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.story{grid-template-columns:1fr}}
+.pipe{list-style:none;margin:0;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:grid;gap:3px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.pipe li button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;color:var(--muted);font-weight:500;width:100%;box-sizing:border-box;transition:background .25s,color .25s}
+.pipe li button:focus-visible{outline:3px solid var(--accent)}
+.mk{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);justify-self:center;display:grid;place-items:center;font:700 10px/1 var(--mono);color:var(--surface)}
+.mk.optm{border-style:dashed}
+.pipe li.pass button{color:var(--fg)}
+.pipe li.pass .mk{background:var(--story);border-color:var(--story)}
+.pipe li.cur button{background:var(--story-soft);color:var(--story)}
+.pipe li.cur .mk{border-color:var(--story);box-shadow:0 0 0 4px var(--story-soft)}
+.pipe li.stop button{background:var(--stop-soft);color:var(--stop)}
+.pipe li.stop .mk{background:var(--stop);border-color:var(--stop)}
+.pipe li.skip{opacity:.4}
+.pipe li.skip button{cursor:default}
+.result{margin-top:8px;padding:10px 12px;border-radius:9px;font:500 13px/1.4 var(--mono);background:var(--bg);color:var(--muted)}
+.result.ok{background:var(--ok-soft);color:var(--ok)}
+.result.bad{background:var(--stop-soft);color:var(--stop)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.card h2{font-size:26px}
+.card .lead{font-size:16px;max-width:66ch}
+.code{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;font:13px/1.6 var(--mono);margin:0}
+.say{border-left:3px solid var(--story);padding:4px 0 4px 14px;display:grid;gap:4px}
+.say p{font:500 17px/1.45 var(--display)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nav .btns{display:flex;gap:8px;flex-wrap:wrap}
+.nav button,.ghost{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px}
+.nav button.primary{background:var(--story);border-color:var(--story);color:var(--surface);font-weight:600}
+.nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:18px;height:4px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--story)}
+
+/* ---------- explain ---------- */
+.ex{display:grid;gap:18px}
+.ex .pitch{font:500 clamp(19px,2.2vw,24px)/1.45 var(--display);max-width:62ch;text-wrap:pretty}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.ex-grid{grid-template-columns:1fr}}
+.ex-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:10px;align-content:start;min-width:0}
+.ex-card h3{display:flex;align-items:center;gap:8px;font-size:17px}
+.ex-card ol,.ex-card ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.ex-card .wrong{color:var(--muted);font-size:14px}
+.ex-card .wrong li::marker{color:var(--stop)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">How it works</span>
+    <h1 id="title"></h1>
+    <p class="lede" id="pitch"></p>
+    <span class="verified" id="verified"></span>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="t-map" data-id="map" aria-controls="p-map"><b>Map</b><span>Every flow on one page</span></button>
+    <button class="tab" role="tab" id="t-journeys" data-id="journeys" aria-controls="p-journeys"><b>Journeys</b><span>Walk a flow step by step</span></button>
+    <button class="tab" role="tab" id="t-explain" data-id="explain" aria-controls="p-explain"><b>Explain it</b><span>Your script for others</span></button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="p-map" aria-labelledby="t-map">
+    <p class="takeaway">Each colored line is one flow through the repo. Dashed stations are optional. Click a station to see what it does and where its code lives.</p>
+    <div class="bp">
+      <div class="bp-top"><div class="legend" id="legend"></div><span class="bp-hint">click a station · tab + enter works too</span></div>
+      <div class="map-scroll"><svg id="map" role="group" aria-label="Transit map of the repository"></svg></div>
+      <div class="bp-detail" aria-live="polite">
+        <div style="display:grid;gap:8px;min-width:0">
+          <div class="chips" id="d-chips"></div>
+          <h3 id="d-name"></h3>
+          <p id="d-desc"></p>
+          <div class="src" id="d-src"></div>
+        </div>
+        <div class="acts" id="d-acts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" role="tabpanel" id="p-journeys" aria-labelledby="t-journeys" hidden>
+    <p class="takeaway">Pick a flow, then a scenario. The left column shows exactly where each failure stops it.</p>
+    <div class="jpick" id="jpick" role="group" aria-label="Journey"></div>
+    <div class="scen" id="scen" role="group" aria-label="Scenario"></div>
+    <div class="story">
+      <div><ol class="pipe" id="pipe"></ol><div class="result" id="journey-result"></div></div>
+      <article class="card" aria-live="polite">
+        <div class="nav"><span class="eyebrow" id="s-count"></span><span id="s-opt"></span></div>
+        <h2 id="s-title"></h2>
+        <p class="lead" id="s-body"></p>
+        <pre class="code" id="s-code"></pre>
+        <div class="say"><span class="eyebrow">Say it like this</span><p id="s-say"></p></div>
+        <div class="src" id="s-src"></div>
+        <div class="nav">
+          <div class="dots" id="dots"></div>
+          <div class="btns"><button id="s-map">Show on map</button><button id="prev">← Back</button><button class="primary" id="next">Next step →</button></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel ex" role="tabpanel" id="p-explain" aria-labelledby="t-explain" hidden>
+    <div class="ex-card"><span class="eyebrow">The 30-second version</span><p class="pitch" id="ex-pitch"></p></div>
+    <div class="ex-grid" id="ex-journeys"></div>
+    <div class="ex-card"><span class="eyebrow">The folders, one line each</span><ul id="ex-folders"></ul></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="explainer-data">
+{}
+</script>
+
+<script>
+const D = JSON.parse(document.getElementById('explainer-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
+const LINES = byId(D.lines), ST = byId(D.stations), JR = byId(D.journeys);
+const color = lineId => `var(--line-${LINES[lineId].color})`;
+const linesOf = sid => D.lines.filter(l => l.stations.includes(sid)).map(l => l.id);
+const srcHtml = list => (list || []).map(s => `<code>${esc(s)}</code>`).join('');
+
+/* ---------- header ---------- */
+$('title').textContent = document.title = D.meta.title;
+$('pitch').textContent = D.meta.pitch;
+$('verified').textContent = `Verified against commit ${D.meta.commit} · ${D.meta.updated}`;
+$('foot').textContent = `Every station and step cites the files it describes. Data verified at ${D.meta.commit} on ${D.meta.updated}.`;
+
+/* ---------- tabs + hash routing ---------- */
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const VIEWS = tabs.map(t => t.dataset.id);
+function show(id, focus) {
+  tabs.forEach(t => { const on = t.dataset.id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('p-' + t.dataset.id).hidden = !on; if (on && focus) t.focus(); });
+}
+function go(id) { show(id); if (location.hash.slice(1) !== id) location.hash = id; document.querySelector('.tabs').scrollIntoView({block: 'nearest'}); }
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => go(t.dataset.id));
+  t.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    go(n.dataset.id); show(n.dataset.id, true);
+  });
+});
+const route = () => { const h = location.hash.slice(1); show(VIEWS.includes(h) ? h : 'map'); };
+addEventListener('hashchange', route);
+
+/* ---------- map ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const STEP = 116, X0 = 80, Y0 = 84, ROW = 122;
+const home = {}; D.lines.forEach(l => l.stations.forEach(s => { home[s] ??= l.id; }));
+const pos = {};
+D.lines.forEach((l, i) => {
+  const y = Y0 + i * ROW, mine = l.stations.filter(s => home[s] === l.id), shared = l.stations.find(s => home[s] !== l.id);
+  if (!shared) { mine.forEach((s, k) => pos[s] = {x: X0 + k * STEP, y}); return; }
+  const a = pos[shared], width = Math.max(...Object.values(pos).map(p => p.x));
+  const dir = (width - a.x) >= (a.x - X0) ? 1 : -1;
+  const near = l.stations[0] === shared ? mine : [...mine].reverse();
+  near.forEach((s, k) => pos[s] = {x: a.x + dir * (k + 1) * STEP, y});
+});
+const xs = Object.values(pos).map(p => p.x), minX = Math.min(...xs) - 70, maxX = Math.max(...xs) + 70;
+const H = Y0 + (D.lines.length - 1) * ROW + 60;
+const svg = $('map');
+svg.setAttribute('viewBox', `${minX} 0 ${maxX - minX} ${H}`);
+svg.style.minWidth = Math.round((maxX - minX) * 0.72) + 'px';
+const lineEls = {}, stEls = {};
+D.lines.forEach((l, i) => {
+  const y = Y0 + i * ROW, pts = [];
+  l.stations.forEach((s, k) => {
+    const p = pos[s], prev = pts[pts.length - 1];
+    if (prev && prev.y !== p.y) pts.push(home[s] === l.id ? {x: prev.x, y: p.y} : {x: p.x, y: prev.y});
+    pts.push(p);
+  });
+  const path = el('path', {d: 'M' + pts.map(p => `${p.x} ${p.y}`).join(' L'), fill: 'none', stroke: color(l.id), 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'mline'});
+  svg.append(path); lineEls[l.id] = path;
+  const ownX = l.stations.filter(s => home[s] === l.id).map(s => pos[s].x);
+  const tag = el('text', {x: Math.min(...ownX) - 10, y: y - 52, class: 'tag'}); tag.textContent = l.name.toUpperCase(); svg.append(tag);
+});
+D.lines.forEach(l => {
+  const mine = l.stations.filter(s => home[s] === l.id).sort((a, b) => pos[a].x - pos[b].x);
+  const alternate = mine.length > 7;
+  mine.forEach((sid, k) => {
+    const s = ST[sid], p = pos[sid], inter = linesOf(sid).length > 1, optional = s.optional != null;
+    const g = el('g', {class: 'st', tabindex: 0, role: 'button', 'aria-label': s.name + (optional ? ' (optional)' : '')});
+    g.append(el('circle', {cx: p.x, cy: p.y, r: 21, class: 'ring'}));
+    g.append(el('circle', {cx: p.x, cy: p.y, r: inter ? 13 : 8, fill: inter ? 'var(--bp-ink)' : 'var(--bp-bg)', stroke: inter ? 'var(--bp-bg)' : color(l.id), 'stroke-width': 4, 'stroke-dasharray': optional ? '3 3' : 'none'}));
+    const below = alternate && k % 2 === 1;
+    const t = el('text', {x: p.x, y: below ? p.y + 34 : p.y - 24, 'text-anchor': 'middle'}); t.textContent = s.name; g.append(t);
+    g.addEventListener('click', () => pick(sid));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(sid); } });
+    svg.append(g); stEls[sid] = g;
+  });
+});
+let sel = D.lines[0].stations[0], focusLine = null;
+function pick(sid) {
+  sel = sid; const s = ST[sid];
+  Object.entries(stEls).forEach(([id, g]) => g.classList.toggle('sel', id === sid));
+  $('d-name').textContent = s.name;
+  $('d-desc').textContent = s.summary;
+  $('d-src').innerHTML = srcHtml(s.source);
+  $('d-chips').innerHTML = linesOf(sid).map(l => `<span class="chip" style="background:${color(l)}">${esc(LINES[l].name)}</span>`).join('') +
+    (s.optional ? `<span class="chip optc">Only with ${esc(s.optional)}</span>` : '');
+  const acts = $('d-acts'); acts.innerHTML = '';
+  const btn = (label, fn) => { const b = document.createElement('button'); b.className = 'bpbtn'; b.textContent = label; b.onclick = fn; acts.append(b); };
+  D.journeys.forEach(j => { const k = j.steps.findIndex(x => x.station === sid); if (k >= 0) btn(`Walk: ${j.name} →`, () => openJourney(j.id, k)); });
+  btn('Ride to next stop →', ride);
+}
+function ride() {
+  const line = focusLine && linesOf(sel).includes(focusLine) ? focusLine : linesOf(sel)[0];
+  const list = LINES[line].stations, k = list.indexOf(sel);
+  pick(list[(k + 1) % list.length]);
+}
+function renderLegend() {
+  const lg = $('legend'); lg.innerHTML = '';
+  const add = (html, pressed, fn) => { const b = document.createElement('button'); b.innerHTML = html; b.setAttribute('aria-pressed', pressed); b.onclick = fn; lg.append(b); };
+  add('All lines', focusLine === null, () => setLine(null));
+  D.lines.forEach(l => add(`<i style="background:${color(l.id)}"></i>${esc(l.name)}`, focusLine === l.id, () => setLine(l.id)));
+}
+function setLine(id) {
+  focusLine = id; renderLegend();
+  Object.entries(lineEls).forEach(([lid, p]) => p.classList.toggle('dim', id !== null && lid !== id));
+  Object.entries(stEls).forEach(([sid, g]) => g.classList.toggle('dim', id !== null && !linesOf(sid).includes(id)));
+  if (id && !linesOf(sel).includes(id)) pick(LINES[id].stations[0]);
+}
+function openStation(sid) { setLine(null); pick(sid); go('map'); }
+renderLegend(); pick(sel);
+
+/* ---------- journeys ---------- */
+let jid = D.journeys[0].id, scen = null, step = 0;
+function openJourney(id, k) { jid = id; scen = null; step = k; renderJourney(); go('journeys'); }
+const curJ = () => JR[jid];
+const curS = () => scen ? curJ().scenarios.find(s => s.id === scen) : null;
+const stopIdx = () => curS() ? curJ().steps.findIndex(s => s.station === curS().stopAt) : -1;
+const total = () => stopIdx() >= 0 ? stopIdx() + 1 : curJ().steps.length;
+function renderJourney() {
+  const J = curJ(), S = curS(), stop = stopIdx();
+  if (step >= total()) step = total() - 1;
+  const jp = $('jpick'); jp.innerHTML = '';
+  D.journeys.forEach(j => { const b = document.createElement('button'); b.innerHTML = `<span class="dot" style="background:${color(j.line)}"></span>${esc(j.name)}`; b.setAttribute('aria-pressed', j.id === jid); b.onclick = () => { jid = j.id; scen = null; step = 0; renderJourney(); }; jp.append(b); });
+  const sc = $('scen'); sc.innerHTML = '';
+  [{id: null, label: 'Happy path'}, ...J.scenarios].forEach(s => {
+    const b = document.createElement('button');
+    b.innerHTML = esc(s.label) + (s.optional ? ` <span class="pill opt">needs ${esc(s.optional)}</span>` : '');
+    b.setAttribute('aria-pressed', s.id === scen); b.onclick = () => { scen = s.id; step = 0; renderJourney(); }; sc.append(b);
+  });
+  const pipe = $('pipe'); pipe.innerHTML = '';
+  J.steps.forEach((st, i) => {
+    const s = ST[st.station], li = document.createElement('li');
+    li.className = i < step ? 'pass' : i === step ? (i === stop && !S.success ? 'stop' : 'cur') : (stop >= 0 && i > stop ? 'skip' : '');
+    li.innerHTML = `<button><span class="mk${s.optional ? ' optm' : ''}">${li.className === 'stop' ? '×' : ''}</span><span>${esc(s.name)}</span>${s.optional ? `<span class="pill opt">${esc(s.optional)}</span>` : ''}</button>`;
+    const button = li.querySelector('button');
+    button.disabled = i >= total();
+    button.onclick = () => { step = i; renderJourney(); };
+    pipe.append(li);
+  });
+  const done = step === total() - 1;
+  const res = $('journey-result');
+  res.className = 'result' + (done ? (S && !S.success ? ' bad' : ' ok') : '');
+  res.textContent = done ? 'Result: ' + (S ? S.result : J.result) : 'Result: in progress…';
+  const base = J.steps[step], d = step === stop ? {...base, ...S.step} : base, s = ST[base.station];
+  $('s-count').textContent = `${J.name} · step ${step + 1} of ${total()} · ${s.name}`;
+  $('s-opt').innerHTML = s.optional ? `<span class="pill opt">Only when ${esc(s.optional)} is on</span>` : '';
+  $('s-title').textContent = d.title;
+  $('s-body').textContent = d.body;
+  $('s-code').textContent = d.code;
+  $('s-say').textContent = d.say;
+  $('s-src').innerHTML = srcHtml(d.source);
+  $('dots').innerHTML = Array.from({length: total()}, (_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
+  $('prev').disabled = step === 0;
+  $('next').textContent = done ? 'Start over ↺' : 'Next step →';
+}
+$('prev').onclick = () => { if (step > 0) { step--; renderJourney(); } };
+$('next').onclick = () => { step = step === total() - 1 ? 0 : step + 1; renderJourney(); };
+$('s-map').onclick = () => openStation(curJ().steps[step].station);
+renderJourney();
+
+/* ---------- explain ---------- */
+$('ex-folders').innerHTML = D.folders.map(f => `<li><b>${esc(f.path)}</b>: ${esc(f.about)}</li>`).join('');
+$('ex-pitch').textContent = D.meta.pitch;
+$('ex-journeys').innerHTML = D.journeys.map(j => `<div class="ex-card"><h3><span class="dot" style="background:${color(j.line)}"></span>${esc(j.name)}</h3>
+  <ol>${j.steps.map(s => `<li>${esc(s.say)}</li>`).join('')}</ol>
+  ${j.scenarios.length ? `<span class="eyebrow">Other outcomes</span><ul class="wrong">${j.scenarios.map(s => `<li><b>${esc(s.label)}:</b> ${esc(s.step.say)}</li>`).join('')}</ul>` : ''}</div>`).join('');
+
+route();
+</script>
+</html>
