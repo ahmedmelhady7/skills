@@ -16,6 +16,7 @@ Personal skills for Claude Code and Codex. Each skill lives in its own folder an
 | [`/hadi-skills:investigate-production-error`](skills/investigate-production-error/SKILL.md) | Build an incident timeline, match it to deployed code and identify a fix or the next decisive check. |
 | [`/hadi-skills:harness-engineering-advisor`](skills/harness-engineering-advisor/SKILL.md) | Find gaps between local checks and CI, then propose a reliable verification loop for coding agents. |
 | [`/hadi-skills:design-test-strategy`](skills/design-test-strategy/SKILL.md) | Map each failure mode to a test, its real dependencies and an assertion that would catch the regression. |
+| [`/hadi-skills:concise`](skills/concise/SKILL.md) | Keep one reply or the current conversation brief while preserving evidence, risks and pending decisions. |
 
 ## Engineering workflows
 
@@ -30,6 +31,9 @@ These workflows can work from local files or pasted evidence. Connected tools le
 - `/hadi-skills:investigate-production-error Investigate this alert using the pasted logs and deployment notes. What do we know and what should we check next?`
 - `/hadi-skills:harness-engineering-advisor Audit our local and CI checks. Show where a failed test could pass unnoticed and prioritize fixes.`
 - `/hadi-skills:design-test-strategy Plan tests for concurrent seat reservations. Which cases need the real database, and which can run in isolation?`
+- `/hadi-skills:concise For this reply only, summarize the release checks for the team in two sentences. Include anything blocking deployment.`
+
+To keep replies brief for the rest of the conversation, invoke `/hadi-skills:concise` or `$concise` on its own. Ask to turn off concise mode to return to normal replies.
 
 ## Install
 
