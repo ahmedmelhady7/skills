@@ -10,6 +10,7 @@ Personal skills for Claude Code and Codex. Each skill lives in its own folder an
 | [`/hadi-skills:explaining-as-you-build`](skills/explaining-as-you-build/SKILL.md) | Explain a framework mechanism from a real use site in your own code, using languages you already know. |
 | [`/hadi-skills:check-egypt-traffic-fines`](skills/check-egypt-traffic-fines/SKILL.md) | Look up a vehicle's traffic violations (مخالفات المرور) on ppo.gov.eg. You type your own ID, and it never pays. Needs Claude in Chrome. |
 | [`/hadi-skills:pre-pr-walkthrough`](skills/pre-pr-walkthrough/SKILL.md) | Explain a change before opening a PR, with a concrete before-and-after example and the evidence behind it. |
+| [`/hadi-skills:address-pr-comments`](skills/address-pr-comments/SKILL.md) | Check each reviewer request against the current code, fix valid issues and account for every thread. |
 
 ## Engineering workflows
 
@@ -18,6 +19,7 @@ Use the examples below with the Claude Code plugin. For a standalone Claude Code
 These workflows can work from local files or pasted evidence. Connected tools let them check live state and carry out actions you request. A draft or analysis request stays read-only on external services.
 
 - `/hadi-skills:pre-pr-walkthrough Walk me through the checkout retry fix against main. Stop before opening a PR.`
+- `/hadi-skills:address-pr-comments Triage the comments on PR #42 and draft replies. Leave the code and threads untouched.`
 
 ## Install
 
